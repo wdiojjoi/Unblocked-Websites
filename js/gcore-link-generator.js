@@ -1,5 +1,14 @@
 const GCORE_PREFIX = "https://gcore.jsdelivr.net/gh/wdiojjoi/Unblocked-Websites@main/";
 const RANDOM_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
+const SITE_PAGES = [
+  { title: "Home", path: "index.html" },
+  { title: "Gamesites", path: "gamesites.html" },
+  { title: "Proxies", path: "proxies.html" },
+  { title: "Browser", path: "browser.html" },
+  { title: "Other", path: "other.html" },
+  { title: "Tools", path: "tools.html" },
+  { title: "Settings", path: "settings.html" },
+];
 
 function createRandomHash() {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
@@ -7,21 +16,37 @@ function createRandomHash() {
 }
 
 const status = document.querySelector("#gcore-generator-status");
-const generatedLink = document.querySelector("#gcore-generated-link");
-const copyButton = document.querySelector("#copy-gcore-link");
-const openGcoreSite = document.querySelector("#open-gcore-site");
+const linkList = document.querySelector("#gcore-generated-links");
 
-const link = `${GCORE_PREFIX}public/gcore-site.svg?h=${createRandomHash()}`;
-generatedLink.href = link;
-generatedLink.textContent = link;
-openGcoreSite.href = link;
-status.textContent = "Gcore link generated automatically.";
+for (const page of SITE_PAGES) {
+  const url = new URL(`${GCORE_PREFIX}public/gcore-pages.svg`);
+  url.searchParams.set("page", page.path);
+  url.searchParams.set("h", createRandomHash());
 
-copyButton.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(generatedLink.href);
-    status.textContent = "Link copied to clipboard.";
-  } catch {
-    status.textContent = "Could not copy the link. Select and copy it manually.";
-  }
-});
+  const item = document.createElement("li");
+  item.className = "gcore-link-item";
+
+  const link = document.createElement("a");
+  link.href = url.href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = `${page.title}: ${url.href}`;
+
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.textContent = "Copy";
+  copyButton.setAttribute("aria-label", `Copy ${page.title} Gcore link`);
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = `${page.title} link copied.`;
+    } catch {
+      status.textContent = `Could not copy the ${page.title} link. Select and copy it manually.`;
+    }
+  });
+
+  item.append(link, copyButton);
+  linkList.append(item);
+}
+
+status.textContent = `Generated Gcore links for ${SITE_PAGES.length} site pages.`;

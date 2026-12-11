@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Unblocked Websites</title>
         <style>
-          html, body, iframe {
+          html, body {
             width: 100%;
             height: 100%;
             margin: 0;
@@ -25,12 +25,10 @@
         </style>
       </head>
       <body>
-        <p id="status">Loading site...</p>
-        <iframe id="site-frame" title="Unblocked Websites" hidden="hidden"></iframe>
+        <p id="status">Opening site...</p>
         <script><![CDATA[
           (async () => {
             const status = document.getElementById("status");
-            const frame = document.getElementById("site-frame");
 
             try {
               const pages = new Set([
@@ -54,17 +52,36 @@
               }
 
               const html = await response.text();
-              const page = html.replace(
-                /<head(?:\s[^>]*)?>/i,
-                (head) => `${head}<base href="${repoRoot.href}">`,
-              );
-              if (page === html) {
+              const pageDocument = new DOMParser().parseFromString(html, "text/html");
+              if (!pageDocument.head) {
                 throw new Error("The requested page has no head element.");
               }
 
-              frame.srcdoc = page;
-              frame.hidden = false;
-              status.remove();
+              const base = pageDocument.createElement("base");
+              base.href = repoRoot.href;
+              pageDocument.head.prepend(base);
+
+              const wrapperUrl = new URL("public/gcore-pages.svg", repoRoot);
+              for (const anchor of pageDocument.querySelectorAll("a[href]")) {
+                const destination = new URL(anchor.href, repoRoot);
+                if (destination.origin !== repoRoot.origin) continue;
+
+                const page = destination.pathname.slice(repoRoot.pathname.length);
+                if (!pages.has(page)) continue;
+
+                wrapperUrl.searchParams.set("page", page);
+                wrapperUrl.searchParams.set(
+                  "h",
+                  new URL(window.location.href).searchParams.get("h") || "navigation",
+                );
+                anchor.href = wrapperUrl.href;
+              }
+
+              const blob = new Blob(
+                [`<!doctype html>${pageDocument.documentElement.outerHTML}`],
+                { type: "text/html;charset=utf-8" },
+              );
+              window.location.replace(URL.createObjectURL(blob));
             } catch (error) {
               status.textContent = `Could not load the site from Gcore: ${error.message}`;
             }

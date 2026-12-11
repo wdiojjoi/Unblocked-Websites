@@ -101,6 +101,30 @@
             <a class="btn btn-default btn-lg btn-block" role="button" target="_blank" href="https://schoolizboring.github.io/Make-This-Site-An-App/">
               <img src="./images/tools.png" alt="icon" width="16" height="16" />&nbsp;Make The Site An App </a>
           </div>
+          <div class="col-md-12">
+            <section class="gcore-generator">
+              <h4>Gcore Link Generator</h4>
+              <p>The Gcore SVG wrapper loads this site's home page so it runs instead of showing HTML source.</p>
+              <a
+                class="gcore-open-site"
+                id="open-gcore-site"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Open via Gcore</a>
+              <a
+                class="gcore-open-site"
+                href="https://wdiojjoi67.github.io/Unblocked-Websites/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Open GitHub Pages</a>
+              <p>Generated Gcore source link</p>
+              <div class="gcore-generator-controls">
+                <a id="gcore-generated-link" target="_blank" rel="noopener noreferrer"></a>
+                <button id="copy-gcore-link" type="button">Copy link</button>
+              </div>
+              <p id="gcore-generator-status" role="status" aria-live="polite"></p>
+            </section>
+          </div>
         </div>
       </div>
     </div>
@@ -111,5 +135,6 @@
     <script src="https://unpkg.com/keen-slider"></script>
     <script src="./js/common.js"></script>
     <script src="./js/index.js"></script>
+    <script type="module" src="./js/gcore-link-generator.js"></script>
   </body>
 </html>

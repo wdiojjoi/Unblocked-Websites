@@ -35,6 +35,17 @@
           />
           <button type="submit">Go</button>
         </form>
+        <div class="browser-actions" aria-label="Browser controls">
+          <button id="back-button" type="button" aria-label="Go back" title="Back (Alt+Left)" disabled>
+            Back
+          </button>
+          <button id="forward-button" type="button" aria-label="Go forward" title="Forward (Alt+Right)" disabled>
+            Forward
+          </button>
+          <button id="reload-button" type="button" aria-label="Reload page" title="Reload">Reload</button>
+          <button id="home-button" type="button" aria-label="Go to home page" title="Home">Home</button>
+          <button id="copy-address" type="button" aria-label="Copy current address">Copy URL</button>
+        </div>
         <div class="proxy-launcher">
           <label for="proxy-picker">Listed proxy</label>
           <select id="proxy-picker">

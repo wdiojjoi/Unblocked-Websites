@@ -1,4 +1,4 @@
-const GCORE_PREFIX = "https://gcore.jsdelivr.net/gh/wdiojjoi/Unblocked-Websites@a58d661/";
+const GCORE_PREFIX = "https://gcore.jsdelivr.net/gh/wdiojjoi/Unblocked-Websites@main/";
 const RANDOM_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const SITE_PAGES = [
   { title: "Home", path: "index.html" },
@@ -42,8 +42,22 @@ function generateLinks() {
       try {
         await navigator.clipboard.writeText(url.href);
         status.textContent = `${page.title} link copied.`;
-      } catch {
-        status.textContent = `Could not copy the ${page.title} link. Select and copy it manually.`;
+      } catch (error) {
+        try {
+          const fallback = document.createElement("textarea");
+          fallback.value = url.href;
+          fallback.setAttribute("readonly", "");
+          fallback.className = "copy-fallback";
+          document.body.append(fallback);
+          fallback.select();
+          const copied = document.execCommand("copy");
+          fallback.remove();
+          status.textContent = copied
+            ? `${page.title} link copied.`
+            : `Could not copy the ${page.title} link. Select and copy it manually.`;
+        } catch (fallbackError) {
+          status.textContent = `Could not copy the ${page.title} link: ${fallbackError.message || error.message}`;
+        }
       }
     });
 
@@ -57,5 +71,5 @@ status.textContent = `Generated Gcore links for ${SITE_PAGES.length} site pages.
 
 generateMoreButton.addEventListener("click", () => {
   generateLinks();
-  status.textContent = `Generated ${SITE_PAGES.length} more Gcore links.`;
+  status.textContent = `Generated ${linkList.children.length} Gcore links.`;
 });

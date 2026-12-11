@@ -13,6 +13,11 @@ const addressInput = document.querySelector("#address");
 const proxyPicker = document.querySelector("#proxy-picker");
 const openProxyButton = document.querySelector("#open-proxy");
 const fullscreenButton = document.querySelector("#fullscreen-toggle");
+const backButton = document.querySelector("#back-button");
+const forwardButton = document.querySelector("#forward-button");
+const reloadButton = document.querySelector("#reload-button");
+const homeButton = document.querySelector("#home-button");
+const copyAddressButton = document.querySelector("#copy-address");
 const browserFrame = document.querySelector("#browser-frame");
 const browserViews = document.querySelector("#browser-views");
 const tabBar = document.querySelector("#tab-bar");
@@ -232,6 +237,11 @@ function selectTab(tab) {
   }
 
   addressInput.value = tab.url;
+  const hasLoaded = tab.hasLoaded;
+  backButton.disabled = !hasLoaded;
+  forwardButton.disabled = !hasLoaded;
+  reloadButton.disabled = !hasLoaded;
+  copyAddressButton.disabled = !hasLoaded;
   updateFullscreenButton();
   tab.iframe.focus();
 }
@@ -292,6 +302,17 @@ function openInternalTab(url, iframe, openerWindow, windowName, isPopup = false)
     tab.iframe.name = tab.windowName;
   }
   tab.iframe.title = `Scramjet tab ${tab.id}`;
+  tab.hasLoaded = false;
+  tab.iframe.addEventListener("load", () => {
+    tab.hasLoaded = true;
+    if (activeTab === tab) {
+      backButton.disabled = false;
+      forwardButton.disabled = false;
+      reloadButton.disabled = false;
+      copyAddressButton.disabled = false;
+      showStatus("Ready");
+    }
+  });
   tab.iframe.allow = [
     "autoplay",
     "clipboard-read",
@@ -436,9 +457,13 @@ async function startBrowser() {
   const wispUrl = new URL("/wisp/", window.location.href);
   wispUrl.protocol = wispUrl.protocol === "https:" ? "wss:" : "ws:";
 
+  showStatus("Starting transport…");
+  const transport = new LibcurlClient({ wisp: wispUrl.href });
+  await transport.init();
+
   controller = new Controller({
     serviceworker: serviceWorker,
-    transport: new LibcurlClient({ wisp: wispUrl.href }),
+    transport,
     scramjetConfig: defaultConfigDev,
   });
   await controller.wait();
@@ -501,7 +526,57 @@ newTabButton.addEventListener("click", () => {
   if (controller) openInternalTab("https://duckduckgo.com/");
 });
 
+backButton.addEventListener("click", () => {
+  if (!activeTab) return;
+  activeTab.frame.back();
+  showStatus("Going back");
+});
+
+forwardButton.addEventListener("click", () => {
+  if (!activeTab) return;
+  activeTab.frame.forward();
+  showStatus("Going forward");
+});
+
+reloadButton.addEventListener("click", () => {
+  if (!activeTab) return;
+  activeTab.frame.reload();
+  showStatus("Reloading");
+});
+
+homeButton.addEventListener("click", () => {
+  if (!activeTab) return;
+  const url = "https://duckduckgo.com/";
+  addressInput.value = url;
+  activeTab.url = url;
+  activeTab.label = getTabLabel(url);
+  updateTabLabel(activeTab);
+  activeTab.frame.go(url);
+  showStatus("Loading home page");
+});
+
+copyAddressButton.addEventListener("click", async () => {
+  if (!activeTab) return;
+  try {
+    await navigator.clipboard.writeText(activeTab.url);
+    showStatus("Address copied");
+  } catch (error) {
+    showStatus(`Could not copy address: ${error.message}`, true);
+  }
+});
+
 document.addEventListener("keydown", (event) => {
+  if (event.altKey && !event.ctrlKey && !event.metaKey) {
+    if (event.key === "ArrowLeft" && activeTab) {
+      event.preventDefault();
+      activeTab.frame.back();
+    } else if (event.key === "ArrowRight" && activeTab) {
+      event.preventDefault();
+      activeTab.frame.forward();
+    }
+    return;
+  }
+
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
   if (event.key.toLowerCase() === "t") {
@@ -510,6 +585,10 @@ document.addEventListener("keydown", (event) => {
   } else if (event.key.toLowerCase() === "w" && activeTab) {
     event.preventDefault();
     closeTab(activeTab);
+  } else if (event.key.toLowerCase() === "l") {
+    event.preventDefault();
+    addressInput.focus();
+    addressInput.select();
   }
 });
 

@@ -22,6 +22,22 @@
           #status {
             padding: 1rem;
           }
+
+          .local-browser-link {
+            display: inline-block;
+            margin: 0 1rem;
+            padding: 0.7rem 1rem;
+            border-radius: 0.5rem;
+            color: #06232a;
+            background: #70e4f4;
+            font-weight: 700;
+            text-decoration: none;
+          }
+
+          .local-browser-link:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+          }
         </style>
       </head>
       <body>
@@ -46,6 +62,33 @@
               }
 
               const repoRoot = new URL("../", window.location.href);
+              if (requestedPage === "browser.html") {
+                const requestedUrl = new URL(window.location.href).searchParams.get("url");
+                let targetUrl = null;
+                if (requestedUrl) {
+                  try {
+                    const parsedUrl = new URL(requestedUrl);
+                    if (["http:", "https:"].includes(parsedUrl.protocol)) {
+                      targetUrl = parsedUrl.href;
+                    }
+                  } catch {
+                    targetUrl = null;
+                  }
+                }
+
+                status.textContent = "Gcore serves static pages and cannot run the Scramjet transport. Start the site locally with npm run dev, then open the local browser:";
+                const localBrowserUrl = new URL("http://localhost:8080/browser.html");
+                if (targetUrl) {
+                  localBrowserUrl.searchParams.set("url", targetUrl);
+                }
+                const launchLink = document.createElement("a");
+                launchLink.className = "local-browser-link";
+                launchLink.href = localBrowserUrl.href;
+                launchLink.textContent = "Open local Scramjet browser";
+                document.body.append(launchLink);
+                return;
+              }
+
               const response = await fetch(new URL(requestedPage, repoRoot));
               if (!response.ok) {
                 throw new Error(`Site request failed (${response.status}).`);
@@ -61,7 +104,6 @@
               base.href = repoRoot.href;
               pageDocument.head.prepend(base);
 
-              const wrapperUrl = new URL("public/gcore-pages.svg", repoRoot);
               for (const anchor of pageDocument.querySelectorAll("a[href]")) {
                 const destination = new URL(anchor.href, repoRoot);
                 if (destination.origin !== repoRoot.origin) continue;
@@ -69,11 +111,16 @@
                 const page = destination.pathname.slice(repoRoot.pathname.length);
                 if (!pages.has(page)) continue;
 
+                const wrapperUrl = new URL("public/gcore-pages.svg", repoRoot);
+                for (const [key, value] of destination.searchParams) {
+                  wrapperUrl.searchParams.append(key, value);
+                }
                 wrapperUrl.searchParams.set("page", page);
                 wrapperUrl.searchParams.set(
                   "h",
                   new URL(window.location.href).searchParams.get("h") || "navigation",
                 );
+                wrapperUrl.hash = destination.hash;
                 anchor.href = wrapperUrl.href;
               }
 

@@ -85,7 +85,7 @@
                 launchLink.className = "local-browser-link";
                 launchLink.href = localBrowserUrl.href;
                 launchLink.textContent = "Open local Scramjet browser";
-                document.body.append(launchLink);
+                status.after(launchLink);
                 return;
               }
 

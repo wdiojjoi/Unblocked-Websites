@@ -1,4 +1,4 @@
-const GCORE_PREFIX = "https://gcore.jsdelivr.net/gh/wdiojjoi/Unblocked-Websites@e9a996b/";
+const GCORE_PREFIX = "https://gcore.jsdelivr.net/gh/wdiojjoi/Unblocked-Websites@main/";
 const RANDOM_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const SITE_PAGES = [
   { title: "Home", path: "index.html" },
